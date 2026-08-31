@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>nmap console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">nmap<span class="brand-dim">·</span>console</span>
+    </div>
+    <div class="topbar-meta">
+      {% if is_root %}
+        <span class="badge badge-ok" title="Rodando como root — todos os perfis disponíveis">● root</span>
+      {% else %}
+        <span class="badge badge-warn" title="Sem root — perfis com -sS/-O/-sU/-A ficam limitados">● sem root</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Coluna principal -->
+    <section class="col-main">
+
+      <!-- Formulário de scan -->
+      <div class="panel panel-form" id="form-panel">
+        <div class="panel-eyebrow">alvo</div>
+        <div class="target-row">
+          <input id="target" class="target-input" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="192.168.18.1  ·  exemplo.com  ·  10.0.0.0/24" />
+          <button id="run-btn" class="btn btn-run">Rodar scan</button>
+        </div>
+        <div class="hint" id="target-hint">IP, hostname, CIDR (1.1.1.0/24) ou range (1.1.1.1-50)</div>
+
+        <div class="panel-eyebrow" style="margin-top:22px">perfil</div>
+        <div class="profiles" id="profiles">
+          {% for key, p in profiles.items() %}
+          <button class="chip {% if key == 'standard' %}chip-active{% endif %}" data-profile="{{ key }}"
+                  title="{{ p.desc }}{% if p.root %} · precisa de root{% endif %}">
+            {{ p.label }}{% if p.root %}<span class="chip-root">root</span>{% endif %}
+          </button>
+          {% endfor %}
+          <button class="chip" data-profile="custom" title="Suas próprias flags do nmap">Custom</button>
+        </div>
+        <div class="profile-desc" id="profile-desc"></div>
+
+        <div class="advanced" id="advanced">
+          <label class="adv-label" for="custom-flags">flags adicionais</label>
+          <input id="custom-flags" class="mono-input" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="ex: --script http-title -p 80,443,8080" />
+          <div class="hint">Anexadas ao perfil escolhido. No modo Custom, são as únicas flags usadas.</div>
+        </div>
+      </div>
+
+      <!-- Progresso -->
+      <div class="panel panel-progress hidden" id="progress-panel">
+        <div class="progress-head">
+          <div>
+            <div class="panel-eyebrow">escaneando</div>
+            <div class="progress-target mono" id="progress-target"></div>
+          </div>
+          <div class="progress-right">
+            <span class="progress-elapsed mono" id="progress-elapsed">0.0s</span>
+            <button id="cancel-btn" class="btn btn-ghost btn-sm">Cancelar</button>
+          </div>
+        </div>
+        <div class="sweep">
+          <div class="sweep-fill" id="sweep-fill"></div>
+          <div class="sweep-pct mono" id="sweep-pct">0%</div>
+        </div>
+        <div class="cmd mono" id="cmd-line"></div>
+        <pre class="log mono" id="log"></pre>
+      </div>
+
+      <!-- Resultados -->
+      <div class="panel panel-results hidden" id="results-panel">
+        <div class="result-summary" id="result-summary"></div>
+
+        <div class="tabs" id="tabs">
+          <button class="tab tab-active" data-tab="ports">Portas</button>
+          <button class="tab" data-tab="os">Sistema</button>
+          <button class="tab" data-tab="scripts">Scripts</button>
+          <button class="tab" data-tab="trace">Traceroute</button>
+          <button class="tab" data-tab="raw">Raw</button>
+        </div>
+
+        <div class="tab-body">
+          <div class="tab-pane tab-pane-active" data-pane="ports" id="pane-ports"></div>
+          <div class="tab-pane" data-pane="os" id="pane-os"></div>
+          <div class="tab-pane" data-pane="scripts" id="pane-scripts"></div>
+          <div class="tab-pane" data-pane="trace" id="pane-trace"></div>
+          <div class="tab-pane" data-pane="raw" id="pane-raw"></div>
+        </div>
+
+        <div class="downloads" id="downloads"></div>
+      </div>
+
+    </section>
+
+    <!-- Histórico -->
+    <aside class="col-side">
+      <div class="panel panel-history">
+        <div class="panel-eyebrow">histórico</div>
+        <div class="history-list" id="history"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
